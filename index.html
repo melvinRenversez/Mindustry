@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+</head>
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100dvh;
+  }
+</style>
+
+<body>
+  <canvas id="canvas"></canvas>
+</body>
+<script>
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d');
+
+  WIDTH = canvas.width = 500;
+  HEIGHT = canvas.height = 500;
+
+  CELLSIZE = 20;
+  ROWS = Math.floor(HEIGHT / CELLSIZE);
+  COLS = Math.floor(WIDTH / CELLSIZE);
+
+  lastMousePos = {
+    x: -1,
+    y: -1
+  };
+
+  blocks = [];
+
+
+  canvas.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+
+    console.log('right click');
+
+    const mouse = getMousePos(e);
+
+    const index = blocks.findIndex(block =>
+      block.x === mouse.x && block.y === mouse.y
+    );
+
+    if (index !== -1) {
+      blocks.splice(index, 1);
+    }
+
+  })
+
+  canvas.addEventListener('click', (e) => {
+    const mouse = getMousePos(e);
+
+    blocks.push(mouse);
+
+  })
+
+  canvas.addEventListener('mousemove', (e) => {
+    const mouse = getMousePos(e);
+
+
+    lastMousePos.x = mouse.x;
+    lastMousePos.y = mouse.y;
+
+  })
+
+  function getMousePos(e) {
+    return {
+      x: Math.floor(e.offsetX / CELLSIZE),
+      y: Math.floor(e.offsetY / CELLSIZE)
+    }
+  }
+
+
+
+  function loop() {
+
+    ctx.clearRect(0, 0, WIDTH, HEIGHT);
+
+    for (let i = 0; i < ROWS; i++) {
+      for (let j = 0; j < COLS; j++) {
+        ctx.strokeRect(j * CELLSIZE, i * CELLSIZE, CELLSIZE, CELLSIZE);
+      }
+    }
+
+    blocks.forEach(block => {
+      ctx.fillStyle = 'green';
+      ctx.fillRect(block.x * CELLSIZE, block.y * CELLSIZE, CELLSIZE, CELLSIZE);
+    });
+
+    ctx.fillStyle = 'red';
+    ctx.fillRect(lastMousePos.x * CELLSIZE, lastMousePos.y * CELLSIZE, CELLSIZE, CELLSIZE);
+    requestAnimationFrame(loop);
+  }
+  loop();
+</script>
+
+</html>
